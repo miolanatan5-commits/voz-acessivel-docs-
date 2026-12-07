@@ -2,8 +2,8 @@
 
 Documentação aberta da API de plugins Lua do leitor de tela **Voz Acessível**, publicada no GitHub Pages.
 
-- **Site:** https://miolanatan5-commits.github.io/voz-acessivel-docs/
-- **Repositório:** https://github.com/miolanatan5-commits/voz-acessivel-docs
+- **Site:** https://miolanatan5-commits.github.io/voz-acessivel-docs-/
+- **Repositório:** https://github.com/miolanatan5-commits/voz-acessivel-docs-
 
 ## Conteúdo
 
