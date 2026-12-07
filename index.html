@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentação da API de Plugins Lua — Voz Acessível</title>
+<meta name="description" content="Documentação aberta da API de plugins Lua do leitor de tela Voz Acessível: formato .ppk, API do Jieshuo/AndroLua, API do protótipo Host Lua, exemplos de clima e notícias, e assinatura contra plágio.">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 20px; line-height: 1.7; margin: 0; background: #ffffff; color: #111111; }
+  @media (prefers-color-scheme: dark) { body { background: #0f0f0f; color: #f2f2f2; } a { color: #8ecbff; } pre { background: #1c1c1c; color: #f2f2f2; } code { background: #1c1c1c; } }
+  a { color: #0b5fff; }
+  header, main, footer { max-width: 900px; margin: 0 auto; padding: 1rem 1.25rem; }
+  header { border-bottom: 3px solid #111; }
+  nav ul { list-style: none; padding: 0; }
+  nav li { margin: 0.5rem 0; }
+  h1 { font-size: 2.2rem; line-height: 1.2; }
+  h2 { font-size: 1.7rem; margin-top: 3rem; border-top: 2px solid #888; padding-top: 1rem; }
+  h3 { font-size: 1.35rem; margin-top: 2rem; }
+  pre { background: #f2f2f2; padding: 1rem; overflow-x: auto; font-size: 1rem; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+  code { background: #f2f2f2; padding: 0.1rem 0.3rem; font-size: 0.95em; }
+  pre code { background: transparent; padding: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 1rem; }
+  th, td { border: 1px solid #888; padding: 0.6rem; text-align: left; vertical-align: top; }
+  th { background: #e8e8e8; }
+  @media (prefers-color-scheme: dark) { th { background: #222; } }
+  .aviso { border: 3px solid #b00020; padding: 1rem; margin: 1.5rem 0; }
+  .dica { border: 3px solid #0b5fff; padding: 1rem; margin: 1.5rem 0; }
+  footer { border-top: 3px solid #111; margin-top: 3rem; font-size: 1rem; }
+</style>
+</head>
+<body>
+<header>
+<h1>Documentação da API de Plugins Lua — Voz Acessível</h1>
+<p><strong>Leitor de tela feito por quem usa leitor de tela.</strong> Código aberto, API documentada, plugins com assinatura contra plágio.</p>
+<p>Esta página documenta como criar plugins em Lua para o leitor de tela Voz Acessível. Ela é pública e gratuita, hospedada no GitHub Pages.</p>
+<nav aria-label="Índice da documentação">
+<h2>Índice</h2>
+<ul>
+<li><a href="#o-que-e">1. O que é um plugin Lua</a></li>
+<li><a href="#formato-ppk">2. Formato .ppk</a></li>
+<li><a href="#comecando">3. Começando — exemplo mínimo</a></li>
+<li><a href="#api-jieshuo">4. API completa (Jieshuo / AndroLua)</a></li>
+<li><a href="#api-host-lua">5. API do protótipo Host Lua (alternativa aberta)</a></li>
+<li><a href="#exemplo-clima">6. Exemplo completo 1 — Radar Meteorológico</a></li>
+<li><a href="#exemplo-noticias">7. Exemplo completo 2 — Agregador de notícias de tecnologia</a></li>
+<li><a href="#assinatura">8. Assinatura e proteção contra plágio</a></li>
+<li><a href="#acessibilidade">9. Boas práticas de acessibilidade</a></li>
+</ul>
+</nav>
+</header>
+
+<main>
+<section id="o-que-e" aria-labelledby="h-o-que-e">
+<h2 id="h-o-que-e">1. O que é um plugin Lua</h2>
+<p>Um plugin é um pequeno programa em <strong>Lua</strong> que estende o leitor de tela. Com um plugin, o leitor pode fazer coisas novas: consultar a previsão do tempo, ler notícias, traduzir um texto, resolver um captcha, controlar um aplicativo, e muito mais.</p>
+<p>O plugin roda dentro do leitor, ligado a um gesto, a um item do menu rápido ou a um horário. Ele pode:</p>
+<ul>
+<li>falar com o usuário, usando a voz do leitor;</li>
+<li>mostrar janelas, listas e textos roláveis;</li>
+<li>pedir texto e escolhas ao usuário;</li>
+<li>buscar dados na internet (HTTP/HTTPS) e ler JSON;</li>
+<li>ler o texto do item focado na tela e interagir com aplicativos Android.</li>
+</ul>
+<p>Os dois plugins de exemplo desta documentação foram criados por Natan, criador do Voz Acessível: o <strong>Radar Meteorológico</strong> e o <strong>Agregador de Notícias de Tecnologia</strong>.</p>
+<div class="dica"><p><strong>Por que Lua?</strong> Lua é uma linguagem pequena, rápida e fácil de aprender. Ela foi feita para ser embutida em outros programas — exatamente o caso de um leitor de tela que roda plugins.</p></div>
+</section>
+
+<section id="formato-ppk" aria-labelledby="h-formato-ppk">
+<h2 id="h-formato-ppk">2. Formato .ppk</h2>
+<p>O arquivo de plugin do Jieshuo usa a extensão <code>.ppk</code>. Por dentro, ele é bem simples:</p>
+<ul>
+<li><strong>Um arquivo <code>.ppk</code> é um arquivo ZIP renomeado.</strong></li>
+<li>Dentro dele há um único arquivo: <code>main.lua</code>, na raiz do ZIP.</li>
+<li><strong>Não há manifesto</strong>, nem pasta, nem arquivo de configuração obrigatório.</li>
+</ul>
+<p>Isso foi verificado abrindo um <code>.ppk</code> real: o plugin Tech News tem 4,5 KB e contém apenas <code>main.lua</code>, com 635 linhas e 21 KB.</p>
+<h3>Como empacotar um plugin</h3>
+<ol>
+<li>Escreva o código no arquivo <code>main.lua</code>.</li>
+<li>Compacte apenas esse arquivo em ZIP (sem pasta dentro).</li>
+<li>Renomeie o <code>.zip</code> para <code>.ppk</code>. Exemplo: <code>RadarClima.ppk</code>.</li>
+</ol>
+<h3>Como importar no leitor</h3>
+<ol>
+<li>Baixe o arquivo <code>.ppk</code> no telefone.</li>
+<li>No Jieshuo: abra as configurações, vá em <strong>Configurações avançadas &gt; Gerenciador de recursos &gt; Escanear recursos</strong> e importe o arquivo. Ou toque no arquivo <code>.ppk</code> no gerenciador de arquivos e escolha o Jieshuo.</li>
+<li>No Voz Acessível, o importador de <code>.ppk</code> segue o mesmo formato: ZIP com <code>main.lua</code> na raiz.</li>
+</ol>
+<div class="aviso"><p><strong>Atenção:</strong> um <code>.ppk</code> é código que roda no telefone. Instale plugins somente de fontes em que você confia. Veja a seção 8 sobre assinatura: plugins assinados permitem confirmar quem é o autor original.</p></div>
+</section>
+
+<section id="comecando" aria-labelledby="h-comecando">
+<h2 id="h-comecando">3. Começando — exemplo mínimo</h2>
+<p>Este é o menor plugin que faz alguma coisa útil: quando executado, ele fala uma mensagem.</p>
+<pre><code>require "import"
+service.speak("Olá! Este é o meu primeiro plugin Lua.")
+</code></pre>
+<p>Um plugin um pouco mais completo, que pergunta o nome e responde falando:</p>
+<pre><code>require "import"
+-- No Jieshuo, "service" é o objeto do leitor.
+-- No Host Lua, use a função speak("...") no lugar de service.speak("...").
+service.speak("Qual é o seu nome?")
+-- A leitura de texto digitado depende do diálogo do plugin.
+-- Veja pedirTexto na seção 5.
+</code></pre>
+</section>
+
+<section id="api-jieshuo" aria-labelledby="h-api-jieshuo">
+<h2 id="h-api-jieshuo">4. API completa (Jieshuo / AndroLua)</h2>
+<p>A API de plugins do Jieshuo é baseada no <strong>AndroLua</strong>, um projeto aberto que traz Lua para o Android. Isso significa que a base é aberta: <code>require "import"</code>, acesso a classes Java/Android com <code>luajava.bindClass</code> e o objeto <code>service</code> do leitor.</p>
+<p>Não há um manual oficial completo e único; a documentação prática está nos plugins de exemplo da comunidade. A tabela abaixo resume as funções mais usadas, confirmadas nos plugins Radar Meteorológico e Tech News.</p>
+
+<h3>4.1. Importar classes Android</h3>
+<pre><code>require "import"
+import "android.widget.*"
+import "android.app.AlertDialog"
+import "android.os.Handler"
+import "android.os.Looper"
+import "java.net.URL"
+import "java.io.BufferedReader"
+import "java.io.InputStreamReader"
+import "cjson"
+import "android.graphics.Color"
+import "java.lang.Thread"
+import "java.lang.Runnable"
+import "android.view.WindowManager"
+import "android.view.View"
+import "android.widget.ScrollView"
+</code></pre>
+<p>Depois de importar, as classes podem ser usadas diretamente, por exemplo <code>AlertDialog.Builder(context)</code>. Outra forma é <code>luajava.bindClass("android.app.AlertDialog$Builder")</code>.</p>
+
+<h3>4.2. Objetos globais</h3>
+<table>
+<thead><tr><th>Objeto</th><th>O que é</th></tr></thead>
+<tbody>
+<tr><td><code>service</code></td><td>O serviço do leitor de tela. É o objeto principal do plugin. Se não houver serviço, use <code>activity</code>.</td></tr>
+<tr><td><code>activity</code></td><td>A atividade Android atual, quando o plugin roda dentro de uma tela.</td></tr>
+<tr><td><code>this</code></td><td>O contexto do plugin em alguns gatilhos, com funções como <code>this.getText(node)</code>.</td></tr>
+<tr><td><code>node</code></td><td>O nó (elemento) da tela que disparou o plugin, quando houver.</td></tr>
+<tr><td><code>context</code></td><td>Por convenção, <code>local context = service or activity</code>.</td></tr>
+</tbody>
+</table>
+
+<h3>4.3. Falar e mostrar mensagens</h3>
+<table>
+<thead><tr><th>Função</th><th>O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>service.speak(texto)</code></td><td>Fala o texto imediatamente, com a voz do leitor.</td></tr>
+<tr><td><code>service.postSpeak(atraso, texto)</code></td><td>Fala o texto depois de um atraso (em milissegundos).</td></tr>
+<tr><td><code>this.getText(node)</code></td><td>Lê o texto do nó da tela informado.</td></tr>
+<tr><td><code>AlertDialog.Builder(context)</code></td><td>Cria uma janela de diálogo Android (título, mensagem, botões). Em serviço, a janela precisa do tipo <code>TYPE_APPLICATION_OVERLAY</code> para aparecer por cima de outros apps.</td></tr>
+</tbody>
+</table>
+<p>Exemplo de janela com texto rolável, usado nos dois plugins de exemplo:</p>
+<pre><code>local lay = LinearLayout(context)
+lay.setOrientation(LinearLayout.VERTICAL)
+local scroll = ScrollView(context)
+local tv = TextView(context)
+tv.setText(texto)
+scroll.addView(tv)
+lay.addView(scroll)
+local dlg = AlertDialog.Builder(context)
+  .setTitle("Resultado")
+  .setView(lay)
+  .setPositiveButton("Fechar", nil)
+  .create()
+dlg.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+dlg.show()
+</code></pre>
+
+<h3>4.4. Rede e JSON — Http</h3>
+<table>
+<thead><tr><th>Função</th><th>O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>Http.get(url, callback)</code></td><td>Faz uma requisição GET. O callback recebe o status e o resultado.</td></tr>
+<tr><td><code>Http.post(url, corpo, headers, callback)</code></td><td>Faz uma requisição POST com corpo e cabeçalhos. O callback recebe <code>status, result</code>.</td></tr>
+<tr><td><code>URL(url).openConnection()</code></td><td>Abre uma conexão HTTP em Java, com timeout, método e cabeçalhos configuráveis. É o que o plugin de clima e o de notícias usam.</td></tr>
+<tr><td><code>cjson.decode(textoJson)</code></td><td>Transforma um texto JSON em tabela Lua.</td></tr>
+<tr><td><code>cjson.encode(tabela)</code></td><td>Transforma uma tabela Lua em texto JSON.</td></tr>
+</tbody>
+</table>
+<pre><code>Http.post(url, jsonBody, headers, function(status, result)
+  -- status é o código HTTP, result é o texto da resposta
+end)
+</code></pre>
+
+<h3>4.5. Threads e interface</h3>
+<p>Rede nunca deve travar a tela. O padrão dos plugins de exemplo é: buscar em uma <code>Thread</code> em segundo plano e voltar para a thread principal com <code>Handler(Looper.getMainLooper())</code> para mostrar o resultado.</p>
+<pre><code>local handler = Handler(Looper.getMainLooper())
+Thread(function()
+  local ok, err = pcall(function()
+    -- buscar na internet aqui
+  end)
+  if not ok then
+    handler.post(Runnable({ run = function()
+      -- mostrar o erro na tela aqui
+    end }))
+  end
+end).start()
+</code></pre>
+</section>
+
+<section id="api-host-lua" aria-labelledby="h-api-host-lua">
+<h2 id="h-api-host-lua">5. API do protótipo Host Lua (alternativa aberta)</h2>
+<p>O <strong>Host Lua</strong> é um protótipo de aplicativo que roda plugins Lua com uma API própria, mais simples que a do Jieshuo. Ele usa o LuaJ (Lua em Java puro, baixado da internet, não compilado do zero) e foi criado para testar a ideia do leitor Voz Acessível.</p>
+<div class="aviso"><p><strong>Importante:</strong> plugins do Jieshuo <strong>não rodam no Host Lua sem adaptação</strong>. O <code>import "android.widget.*"</code> do Jieshuo não funciona igual no LuaJ, não há objeto <code>service</code>, e a sintaxe de <code>luajava.bindClass</code> é diferente. A adaptação é trocar as partes Android diretas pelas funções simples abaixo.</p></div>
+<table>
+<thead><tr><th>Função do Host Lua</th><th>O que faz</th><th>Equivalente no Jieshuo</th></tr></thead>
+<tbody>
+<tr><td><code>speak(texto)</code></td><td>Fala o texto com o TTS do sistema.</td><td><code>service.speak(texto)</code></td></tr>
+<tr><td><code>mostrarMsg(titulo, msg)</code></td><td>Mostra uma mensagem simples.</td><td><code>AlertDialog</code> com mensagem</td></tr>
+<tr><td><code>mostrarTexto(titulo, texto)</code></td><td>Mostra um texto rolável.</td><td><code>AlertDialog</code> com <code>ScrollView</code> e <code>TextView</code></td></tr>
+<tr><td><code>pedirTexto(pergunta)</code></td><td>Pede um texto ao usuário e devolve o que foi digitado.</td><td><code>EditText</code> em diálogo</td></tr>
+<tr><td><code>pedirEscolha(titulo, lista)</code></td><td>Mostra uma lista de opções e devolve o número da escolhida.</td><td><code>Spinner</code> em diálogo</td></tr>
+<tr><td><code>httpGet(url)</code></td><td>Busca uma URL e devolve o texto, ou <code>nil, erro</code>. Timeout de 15 segundos.</td><td><code>Http.get</code> / <code>URL().openConnection()</code></td></tr>
+<tr><td><code>jsonDecode(texto)</code></td><td>Transforma JSON em tabela Lua.</td><td><code>cjson.decode(texto)</code></td></tr>
+<tr><td><code>jsonEncode(tabela)</code></td><td>Transforma tabela Lua em JSON.</td><td><code>cjson.encode(tabela)</code></td></tr>
+<tr><td><code>urlEncode(texto)</code></td><td>Prepara um texto para usar dentro de uma URL.</td><td><code>gsub(" ", "+")</code> manual</td></tr>
+<tr><td><code>print(texto)</code></td><td>Escreve na saída do aplicativo.</td><td><code>print(texto)</code></td></tr>
+</tbody>
+</table>
+<p>Exemplo mínimo no Host Lua:</p>
+<pre><code>speak("Olá! Este é o meu primeiro plugin no Host Lua.")
+mostrarTexto("Boas-vindas", "Este texto aparece em uma janela rolável.")
+</code></pre>
+</section>
+
+<section id="exemplo-clima" aria-labelledby="h-exemplo-clima">
+<h2 id="h-exemplo-clima">6. Exemplo completo 1 — Radar Meteorológico</h2>
+<p>Plugin criado por Natan. Ele pergunta a cidade, pergunta o período, busca a localização e a previsão no <strong>Open-Meteo</strong> (serviço gratuito, sem chave de API) e mostra o resultado em texto rolável — e fala um resumo.</p>
+<p><strong>Fluxo:</strong> pedir cidade → pedir período (Hoje, 7 dias ou 14 dias) → geocoding (<code>geocoding-api.open-meteo.com</code>) → previsão (<code>api.open-meteo.com</code>) → falar resumo → mostrar texto completo.</p>
+<p><strong>Observação:</strong> a versão original, para o Jieshuo, tem também a opção de 21 dias, mas a API gratuita do Open-Meteo entrega no máximo 16 dias à frente. Na versão adaptada para o Host Lua, as opções são Hoje, 7 dias e 14 dias.</p>
+<h3>Versão Host Lua (completa)</h3>
+<pre><code>-- Radar Meteorológico — adaptado para o Host Lua
+local cidade = pedirTexto("Digite o nome da cidade:")
+if cidade == nil or cidade == "" then
+  mostrarMsg("Aviso", "Digite o nome de uma cidade!")
+  return
+end
+
+local periodo = pedirEscolha("Selecione o período:", {
+  "Hoje (Tempo Real + Detalhes)",
+  "Próximos 7 dias",
+  "Próximos 14 dias"
+})
+if periodo == nil then return end
+
+local geoJson, geoErr = httpGet("https://geocoding-api.open-meteo.com/v1/search?name=" .. urlEncode(cidade) .. "&amp;count=1&amp;language=pt&amp;format=json")
+if geoJson == nil then
+  mostrarMsg("Erro", "Falha ao buscar a cidade: " .. tostring(geoErr))
+  return
+end
+
+local geoData = jsonDecode(geoJson)
+if not geoData.results or #geoData.results == 0 then
+  mostrarMsg("Aviso", "Cidade não encontrada: " .. cidade)
+  return
+end
+
+local localidade = geoData.results[1]
+local lat = localidade.latitude
+local lon = localidade.longitude
+local nomeOficial = localidade.name .. " (" .. (localidade.admin1 or "") .. ", " .. (localidade.country or "") .. ")"
+
+if periodo == 1 then
+  local wJson = httpGet("https://api.open-meteo.com/v1/forecast?latitude=" .. lat .. "&amp;longitude=" .. lon .. "&amp;current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m,surface_pressure,cloud_cover&amp;daily=sunrise,sunset,uv_index_max&amp;timezone=auto")
+  local weatherData = jsonDecode(wJson)
+  local curr = weatherData.current
+  local daily = weatherData.daily
+  local nascerSol = (daily.sunrise[1]):match("T(.+)")
+  local porSol = (daily.sunset[1]):match("T(.+)")
+  local resultado = "Local: " .. nomeOficial .. "\n\n" ..
+    "Temperatura Atual: " .. curr.temperature_2m .. " °C\n" ..
+    "Sensação Térmica: " .. curr.apparent_temperature .. " °C\n" ..
+    "Umidade do Ar: " .. curr.relative_humidity_2m .. " %\n" ..
+    "Precipitação: " .. curr.precipitation .. " mm\n" ..
+    "Velocidade do Vento: " .. curr.wind_speed_10m .. " km/h\n" ..
+    "Nascer do Sol: " .. nascerSol .. "\n" ..
+    "Pôr do Sol: " .. porSol .. "\n" ..
+    "Índice UV Máximo: " .. daily.uv_index_max[1]
+  speak("Em " .. localidade.name .. ", agora faz " .. curr.temperature_2m .. " graus.")
+  mostrarTexto("Clima de Hoje (Tempo Real)", resultado)
+else
+  local dias = 7
+  if periodo == 3 then dias = 14 end
+  local wJson = httpGet("https://api.open-meteo.com/v1/forecast?latitude=" .. lat .. "&amp;longitude=" .. lon .. "&amp;daily=temperature_2m_max,temperature_2m_min,precipitation_sum,uv_index_max,sunrise,sunset&amp;forecast_days=" .. dias)
+  local weatherData = jsonDecode(wJson)
+  local daily = weatherData.daily
+  local resultado = "Previsão para: " .. nomeOficial .. " (" .. dias .. " dias)\n\n"
+  for i = 1, #daily.time do
+    resultado = resultado .. "Data: " .. daily.time[i] .. "\n" ..
+      "   Máx: " .. daily.temperature_2m_max[i] .. " °C | Mín: " .. daily.temperature_2m_min[i] .. " °C\n" ..
+      "   Chuva: " .. daily.precipitation_sum[i] .. " mm\n\n"
+  end
+  speak("Previsão de " .. dias .. " dias para " .. localidade.name .. " pronta.")
+  mostrarTexto("Previsão Estendida", resultado)
+end
+</code></pre>
+<h3>Versão Jieshuo (estrutura)</h3>
+<p>A versão original para o Jieshuo faz o mesmo, mas com as classes Android diretas: <code>require "import"</code>, <code>AlertDialog</code> com <code>EditText</code> e <code>Spinner</code>, busca em <code>Thread</code> com <code>URL().openConnection()</code>, leitura com <code>BufferedReader</code>, <code>cjson.decode</code> e resultado em <code>AlertDialog</code> com <code>ScrollView</code> e janela do tipo <code>TYPE_APPLICATION_OVERLAY</code>.</p>
+</section>
+
+<section id="exemplo-noticias" aria-labelledby="h-exemplo-noticias">
+<h2 id="h-exemplo-noticias">7. Exemplo completo 2 — Agregador de notícias de tecnologia</h2>
+<p>Plugin criado por Natan, distribuído como <code>Tech_news.ppk</code> (635 linhas, 21 KB de <code>main.lua</code>). É um agregador de notícias de tecnologia com menu de fontes, leitor de artigo e salvamento em arquivo de texto na pasta Download.</p>
+<p><strong>Fontes:</strong></p>
+<ul>
+<li><strong>DEV.to</strong> — <code>https://dev.to/api/articles?per_page=20&amp;page=N</code> e artigo completo em <code>https://dev.to/api/articles/ID</code>;</li>
+<li><strong>TabNews (Brasil)</strong> — <code>https://www.tabnews.com.br/api/v1/contents?page=N&amp;per_page=20&amp;strategy=relevant</code>;</li>
+<li><strong>Hacker News</strong> — <code>https://hacker-news.firebaseio.com/v0/topstories.json</code> e cada item em <code>https://hacker-news.firebaseio.com/v0/item/ID.json</code>;</li>
+<li><strong>Lobste.rs</strong> — <code>https://lobste.rs/hottest.json</code>.</li>
+</ul>
+<p><strong>Fluxo:</strong> abrir o menu e escolher a fonte → carregar a lista (20 itens por página, carregando mais ao rolar) → tocar em um item para abrir o artigo completo → ler o texto em janela rolável → opcionalmente salvar como <code>.txt</code> em <code>/storage/emulated/0/Download/</code>.</p>
+<p>Antes de salvar, o plugin pode limpar o texto, removendo links e marcações, para a leitura ficar limpa no leitor de tela. O nome do arquivo é o título do artigo, limitado a 35 caracteres.</p>
+<h3>Trecho — buscar a lista do DEV.to (Jieshuo)</h3>
+<pre><code>local function baixarJson(urlStr, timeoutMs)
+  local url = URL(urlStr)
+  local conn = url.openConnection()
+  conn.setConnectTimeout(timeoutMs or 12000)
+  conn.setReadTimeout(timeoutMs or 12000)
+  conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) SuperAgregadorTech/1.1")
+  local br = BufferedReader(InputStreamReader(conn.getInputStream(), "UTF-8"))
+  local parts = {}
+  local line = br.readLine()
+  while line ~= nil do
+    table.insert(parts, line)
+    line = br.readLine()
+  end
+  br.close()
+  return cjson.decode(table.concat(parts, "\n"))
+end
+
+-- Lista do DEV.to, 20 por página:
+local posts = baixarJson("https://dev.to/api/articles?per_page=20&amp;page=1")
+-- Cada post tem title, user.name, description e id.
+-- O artigo completo vem de:
+--   https://dev.to/api/articles/ .. tostring(post.id)
+</code></pre>
+<h3>Trecho — salvar o artigo (Jieshuo)</h3>
+<pre><code>-- O nome do arquivo é o título, só com letras, números, _ e -,
+-- limitado a 35 caracteres, com extensão .txt,
+-- salvo em /storage/emulated/0/Download/
+local nomeArquivo = titulo:gsub("[^%w_%-]", "_"):sub(1, 35) .. ".txt"
+-- O conteúdo começa com "TITULO: ..." e depois o corpo do artigo.
+-- Com a limpeza ligada, links viram "[Link Removido]" e imagens "[Imagem]".
+</code></pre>
+<p>Este exemplo não inclui o arquivo <code>.ppk</code> original para download nesta documentação — o <code>.ppk</code> é do autor. O código acima mostra a estrutura e as chamadas de API para recriar o mesmo comportamento.</p>
+</section>
+
+<section id="assinatura" aria-labelledby="h-assinatura">
+<h2 id="h-assinatura">8. Assinatura e proteção contra plágio</h2>
+<p>Na comunidade do Jieshuo, o plágio de plugins é um problema real: o código Lua fica aberto dentro do <code>.ppk</code>, qualquer pessoa copia, muda o nome e diz que fez. Ofuscar o código só atrasa — sempre acham um jeito de pegar o código. Por isso o Voz Acessível trata a proteção do autor como parte do sistema, desde o começo, e não como um detalhe.</p>
+<h3>Como funciona</h3>
+<ol>
+<li><strong>Cada autor tem um par de chaves.</strong> Uma chave privada, que só o autor tem e nunca sai do telefone dele, e uma chave pública, que vai dentro do plugin.</li>
+<li><strong>Na exportação, o editor calcula o SHA256 do plugin.</strong> O SHA256 é como uma impressão digital do arquivo: se mudar uma única letra do código, o hash muda completamente.</li>
+<li><strong>O editor assina esse hash com a chave privada do autor.</strong> Isso gera a assinatura do plugin.</li>
+<li><strong>A assinatura e a chave pública vão dentro do <code>.ppk</code></strong>, junto com o <code>main.lua</code>.</li>
+<li><strong>Antes de rodar, o telefone verifica.</strong> Ele recalcula o SHA256 do <code>main.lua</code>, confere a assinatura com a chave pública e só roda se tudo bater. Se alguém alterou o código, o hash não bate e o telefone <strong>recusa rodar</strong> o plugin.</li>
+</ol>
+<p>Isso é parecido com assinar um APK no Android. O autor não precisa entender criptografia: na primeira vez, o editor gera o par de chaves e guarda a privada no telefone; na hora de exportar, ele calcula o hash, assina e coloca tudo no <code>.ppk</code> sozinho. É só tocar em Exportar.</p>
+<div class="aviso"><p><strong>Limite honesto:</strong> nenhuma proteção é 100% à prova. Se o código roda no telefone, alguém sempre pode tentar extrair. O que a assinatura garante é: (1) detectar qualquer alteração no plugin original; (2) provar quem é o autor original, pela chave; (3) deixar a cópia muito mais difícil do que hoje, quando basta abrir o ZIP. A assinatura prova autoria e integridade — ela não impede, sozinha, que alguém reescreva o mesmo plugin do zero.</p></div>
+<h3>Plano para a loja de plugins</h3>
+<ul>
+<li>Publicar somente plugins assinados, com autor identificado pela chave pública.</li>
+<li>Mostrar o autor original na página do plugin, com a data da primeira publicação.</li>
+<li>Denunciar cópias: a assinatura permite comparar e provar qual é o original.</li>
+<li>Um módulo opcional de IA no editor, baixado só por quem quiser, para criar plugins em linguagem natural — a pessoa descreve em português o que quer, e a IA gera o código Lua.</li>
+</ul>
+</section>
+
+<section id="acessibilidade" aria-labelledby="h-acessibilidade">
+<h2 id="h-acessibilidade">9. Boas práticas de acessibilidade</h2>
+<p>Os plugins são feitos para pessoas cegas, que usam leitor de tela. Por isso, todo resultado tem que ser <strong>falado</strong>, não só mostrado na tela.</p>
+<ul>
+<li><strong>Fale o resultado.</strong> Depois de buscar o clima ou uma notícia, fale um resumo curto com <code>service.speak</code> (ou <code>speak</code> no Host Lua) e só depois mostre o texto completo.</li>
+<li><strong>Avise o que está acontecendo.</strong> “Buscando a previsão…”, “Carregando notícias…”, “Pronto.” O usuário não vê um círculo girando.</li>
+<li><strong>Fale os erros.</strong> “Cidade não encontrada” ou “Sem internet” precisam ser falados, não só escritos.</li>
+<li><strong>Rótulos claros.</strong> Todo botão e campo precisa de um nome claro: “Consultar”, “Próximos 7 dias”, “Fechar” — nunca só um ícone sem nome.</li>
+<li><strong>Ordem lógica.</strong> Primeiro a pergunta, depois a resposta. Listas com título e autor, um item por vez, sem misturar.</li>
+<li><strong>Não dependa de cor.</strong> Nunca use só cor para dizer se algo deu certo ou errado; use texto e voz.</li>
+<li><strong>Texto curto na fala, texto completo na tela.</strong> A fala é o resumo; a janela rolável é o detalhe, para quem quiser ler tudo.</li>
+</ul>
+</section>
+</main>
+
+<footer>
+<p><strong>Voz Acessível</strong> — Documentação da API de Plugins Lua.</p>
+<p>Repositório: <a href="https://github.com/miolanatan5-commits/voz-acessivel-docs">github.com/miolanatan5-commits/voz-acessivel-docs</a></p>
+<p>Código aberto. A API é documentada e aberta; os plugins dos autores são protegidos por assinatura (seção 8).</p>
+</footer>
+</body>
+</html>
